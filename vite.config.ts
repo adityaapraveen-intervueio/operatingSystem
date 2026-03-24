@@ -14,6 +14,8 @@ export default defineConfig({
     alias: {
       // Alias @ to the src directory
       '@': path.resolve(__dirname, './src'),
+      // Alias figma:asset to the src/assets directory
+      'figma:asset': path.resolve(__dirname, './src/assets'),
     },
   },
 

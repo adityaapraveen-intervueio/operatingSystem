@@ -1,10 +1,10 @@
 // v2.0
 import React, { useState, useEffect, useRef } from "react";
 import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
-import { 
-  Mic, CheckSquare, BrainCircuit, ArrowRight, Database, FileSpreadsheet, 
-  Calendar, Mail, FileVideo, Layers, Brain, Bot, UserSearch, FileText, 
-  Settings, LayoutDashboard, CalendarSync, Handshake, Zap, FileSearch, 
+import {
+  Mic, CheckSquare, BrainCircuit, ArrowRight, Database, FileSpreadsheet,
+  Calendar, Mail, FileVideo, Layers, Brain, Bot, UserSearch, FileText,
+  Settings, LayoutDashboard, CalendarSync, Handshake, Zap, FileSearch,
   CalendarCheck, FileOutput, ShieldCheck, Globe, UserCheck, BarChart, Menu, X,
   ChevronLeft, ChevronRight, Presentation, Globe2, Check, Link, Lock, Smartphone,
   Users, History, Target, GripVertical, Trash2, Plus, Sparkles, PhoneCall, Workflow, Activity,
@@ -13,282 +13,9 @@ import {
 } from "lucide-react";
 import intervueLogo from "figma:asset/b2c9e0cc6e570a4eef3f72abb44e3b9aa3b91360.png";
 
-// Import slide components
-import { SlideOne } from "./components/SlideOne";
-import { SlideTwo } from "./components/SlideTwo";
-import { SlideThree } from "./components/SlideThree";
-import { SlideFour } from "./components/SlideFour";
-import { SlideFive } from "./components/SlideFive";
-import { SlideSix } from "./components/SlideSix";
-import { SlideSeven } from "./components/SlideSeven";
-import { SlideEight } from "./components/SlideEight";
-import { SlideNine, ScreeningCallAnimation } from "./components/SlideNine";
-import { SlideTen } from "./components/SlideTen";
-import { SlideEleven } from "./components/SlideEleven";
-import { SlideTwelve } from "./components/SlideTwelve";
-import { SlideThirteen } from "./components/SlideThirteen";
-import { SlideFourteen } from "./components/SlideFourteen";
-import { SlideFifteen } from "./components/SlideFifteen";
-import { SlideSixteen } from "./components/SlideSixteen";
-import { SlideSeventeen } from "./components/SlideSeventeen";
-import { SlideEighteen } from "./components/SlideEighteen";
-import { SlideNineteen } from "./components/SlideNineteen";
-import { SlideTwenty } from "./components/SlideTwenty";
 import Frame3 from "../imports/Frame3";
 
-type ViewMode = "slides" | "landing";
-
 export default function App() {
-  const [viewMode, setViewMode] = useState<ViewMode>("landing");
-
-  return (
-    <div className={`relative w-full h-screen ${viewMode === "slides" ? "overflow-hidden" : "overflow-auto"}`}>
-      {/* View Mode Switcher */}
-      <ViewModeSwitcher viewMode={viewMode} setViewMode={setViewMode} />
-
-      {/* Render based on view mode */}
-      {viewMode === "slides" ? <SlidesView /> : <LandingPageView />}
-    </div>
-  );
-}
-
-function ViewModeSwitcher({ viewMode, setViewMode }: { viewMode: ViewMode; setViewMode: (mode: ViewMode) => void }) {
-  return (
-    <motion.div
-      initial={{ x: 100, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="fixed bottom-6 right-6 z-[100] bg-[#0B051A]/80 backdrop-blur-2xl border border-white/20 rounded-full p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-    >
-      <div className="flex gap-1">
-        <button
-          onClick={() => setViewMode("slides")}
-          className={`flex items-center gap-2 px-6 py-3 rounded-full font-medium text-sm transition-all ${
-            viewMode === "slides"
-              ? "bg-[#7c3aed] text-white shadow-lg"
-              : "text-gray-400 hover:text-white"
-          }`}
-        >
-          <Presentation className="w-4 h-4" />
-          Slides View
-        </button>
-        <button
-          onClick={() => setViewMode("landing")}
-          className={`flex items-center gap-2 px-6 py-3 rounded-full font-medium text-sm transition-all ${
-            viewMode === "landing"
-              ? "bg-[#7c3aed] text-white shadow-lg"
-              : "text-gray-400 hover:text-white"
-          }`}
-        >
-          <Globe2 className="w-4 h-4" />
-          Landing Page
-        </button>
-      </div>
-    </motion.div>
-  );
-}
-
-// ==================== SLIDES VIEW ====================
-function SlidesView() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [scale, setScale] = useState(1);
-  const [isPortrait, setIsPortrait] = useState(false);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
-  const totalSlides = 20;
-  
-  const minSwipeDistance = 50;
-  const whiteSlides = [3, 5, 6, 7, 9, 11, 13, 15, 17];
-  const isWhiteTheme = whiteSlides.includes(currentSlide);
-
-  useEffect(() => {
-    const handleResize = () => {
-      const windowWidth = window.innerWidth;
-      const windowHeight = window.innerHeight;
-      
-      if (windowWidth < 768 && windowHeight > windowWidth) {
-        setIsPortrait(true);
-        setScale(windowWidth / 1440); 
-      } else {
-        setIsPortrait(false);
-        const scaleX = windowWidth / 1440;
-        const scaleY = windowHeight / 810;
-        setScale(Math.min(scaleX, scaleY));
-      }
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    if (isPortrait) return;
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const onTouchMove = (e: React.TouchEvent) => {
-    if (isPortrait) return;
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const onTouchEnd = () => {
-    if (isPortrait) return;
-    if (!touchStart || !touchEnd) return;
-    
-    const distance = touchStart - touchEnd;
-    
-    const isNextSwipe = distance > minSwipeDistance; 
-    const isPrevSwipe = distance < -minSwipeDistance;
-    
-    if (isNextSwipe && currentSlide < totalSlides - 1) {
-      setCurrentSlide(prev => prev + 1);
-    }
-    
-    if (isPrevSwipe && currentSlide > 0) {
-      setCurrentSlide(prev => prev - 1);
-    }
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") {
-        setCurrentSlide((prev) => Math.min(prev + 1, totalSlides - 1));
-      } else if (e.key === "ArrowLeft") {
-        setCurrentSlide((prev) => Math.max(prev - 1, 0));
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const slidesList = [
-    <SlideOne key="slide1" />,
-    <SlideTwo key="slide2" />,
-    <SlideThree key="slide3" />,
-    <SlideFour key="slide4" />,
-    <SlideFive key="slide5" />,
-    <SlideSix key="slide6" />,
-    <SlideSeven key="slide7" />,
-    <SlideEight key="slide8" />,
-    <SlideNine key="slide9" />,
-    <SlideTen key="slide10" />,
-    <SlideEleven key="slide11" />,
-    <SlideTwelve key="slide12" />,
-    <SlideThirteen key="slide13" />,
-    <SlideFourteen key="slide14" />,
-    <SlideFifteen key="slide15" />,
-    <SlideSixteen key="slide16" />,
-    <SlideSeventeen key="slide17" />,
-    <SlideEighteen key="slide18" />,
-    <SlideNineteen key="slide19" />,
-    <SlideTwenty key="slide20" />
-  ];
-
-  if (isPortrait) {
-    const gap = 40;
-    const totalHeight = (810 * totalSlides) + (gap * (totalSlides - 1));
-    
-    return (
-      <div className="fixed inset-0 bg-black overflow-y-auto overflow-x-hidden font-sans pb-10 pt-24">
-        <div style={{ width: '100%', height: `${totalHeight * scale}px` }}>
-          <MotionConfig transition={{ duration: 0, delay: 0 }}>
-            <div 
-              className="flex flex-col origin-top-left" 
-              style={{ transform: `scale(${scale})`, width: '1440px', gap: `${gap}px` }}
-            >
-              {slidesList.map((SlideComponent, index) => {
-                const isWhite = whiteSlides.includes(index);
-                return (
-                  <div 
-                    key={index}
-                    className={`w-[1440px] h-[810px] relative overflow-hidden shrink-0 ${isWhite ? 'bg-white text-gray-900' : 'bg-[#0B051A] text-white'}`}
-                  >
-                    {!isWhite && (
-                      <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-0 opacity-40 mix-blend-screen bg-gradient-to-br from-[#0B051A] to-[#170E32]">
-                        <div className="absolute w-[800px] h-[800px] bg-purple-900/10 rounded-full blur-[120px] top-[-300px] right-[-200px]" />
-                        <div className="absolute w-[600px] h-[600px] bg-indigo-900/10 rounded-full blur-[100px] bottom-[-200px] left-[-200px]" />
-                      </div>
-                    )}
-                    <div className="relative z-10 w-full h-full">
-                      {SlideComponent}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </MotionConfig>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`fixed inset-0 ${isWhiteTheme ? 'bg-white text-gray-900' : 'bg-[#0B051A] text-white'} overflow-hidden flex items-center justify-center font-sans transition-colors duration-700 pt-24`}>
-      {/* Background elements */}
-      <div className={`absolute top-0 left-0 w-full h-full pointer-events-none z-0 mix-blend-screen transition-opacity duration-700 ${isWhiteTheme ? 'opacity-0' : 'opacity-40 bg-gradient-to-br from-[#0B051A] to-[#170E32]'}`}>
-        <div className="absolute w-[800px] h-[800px] bg-purple-900/10 rounded-full blur-[120px] top-[-300px] right-[-200px]" />
-        <div className="absolute w-[600px] h-[600px] bg-indigo-900/10 rounded-full blur-[100px] bottom-[-200px] left-[-200px]" />
-      </div>
-
-      {/* 16:9 Fixed-Size Scaled Container */}
-      <div 
-        className={`relative z-10 w-[1440px] h-[810px] shrink-0 flex flex-col shadow-2xl origin-center overflow-hidden transition-colors duration-700 ${isWhiteTheme ? 'bg-white' : 'bg-transparent'}`}
-        style={{ transform: `scale(${scale})` }}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-      >
-        <div className="flex-1 relative w-full h-full">
-          <AnimatePresence mode="wait">
-            {slidesList[currentSlide]}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Navigation Arrows */}
-      <button 
-        onClick={() => setCurrentSlide(prev => Math.max(prev - 1, 0))}
-        disabled={currentSlide === 0}
-        className={`absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all backdrop-blur-md border hidden sm:flex ${
-          currentSlide === 0 
-            ? 'opacity-0 pointer-events-none' 
-            : 'opacity-50 hover:opacity-100 hover:scale-110 cursor-pointer'
-        } ${
-          isWhiteTheme 
-            ? 'bg-black/5 hover:bg-black/10 border-black/10 text-gray-900' 
-            : 'bg-white/10 hover:bg-white/20 border-white/10 text-white'
-        }`}
-        aria-label="Previous Slide"
-      >
-        <ChevronLeft size={24} strokeWidth={1.5} />
-      </button>
-
-      <button 
-        onClick={() => setCurrentSlide(prev => Math.min(prev + 1, totalSlides - 1))}
-        disabled={currentSlide === totalSlides - 1}
-        className={`absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all backdrop-blur-md border hidden sm:flex ${
-          currentSlide === totalSlides - 1 
-            ? 'opacity-0 pointer-events-none' 
-            : 'opacity-50 hover:opacity-100 hover:scale-110 cursor-pointer'
-        } ${
-          isWhiteTheme 
-            ? 'bg-black/5 hover:bg-black/10 border-black/10 text-gray-900' 
-            : 'bg-white/10 hover:bg-white/20 border-white/10 text-white'
-        }`}
-        aria-label="Next Slide"
-      >
-        <ChevronRight size={24} strokeWidth={1.5} />
-      </button>
-
-    </div>
-  );
-}
-
-// ==================== LANDING PAGE VIEW ====================
-function LandingPageView() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
@@ -363,25 +90,24 @@ function Navigation({ mobileMenuOpen, setMobileMenuOpen }: { mobileMenuOpen: boo
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`fixed top-0 left-6 right-6 z-40 backdrop-blur-xl shadow-xl mx-[157px] my-[24px] rounded-[71px] p-[0px] transition-all duration-300 ${
-        isLightSection 
-          ? 'bg-white/90 border border-gray-200' 
-          : 'bg-[#0B051A]/90 border border-white/10'
-      }`}
+      className={`fixed top-0 left-6 right-6 z-40 backdrop-blur-xl shadow-xl mx-[157px] my-[24px] rounded-[71px] p-[0px] transition-all duration-300 ${isLightSection
+        ? 'bg-white/90 border border-gray-200'
+        : 'bg-[#0B051A]/90 border border-white/10'
+        }`}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 py-4 flex items-center justify-between m-[0px]">
-        <img 
-          src={intervueLogo} 
-          alt="IIIP" 
+        <img
+          src={intervueLogo}
+          alt="IIIP"
           className={`h-7 w-auto object-contain transition-all duration-300 ${isLightSection ? 'brightness-0' : ''}`}
         />
-        
+
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-8">
-          
-          
-          
-          
+
+
+
+
           <motion.a
             href="#contact"
             whileHover={{ scale: 1.05 }}
@@ -395,9 +121,8 @@ function Navigation({ mobileMenuOpen, setMobileMenuOpen }: { mobileMenuOpen: boo
         {/* Mobile Menu Button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className={`md:hidden p-2 transition-colors duration-300 ${
-            isLightSection ? 'text-gray-900' : 'text-white'
-          }`}
+          className={`md:hidden p-2 transition-colors duration-300 ${isLightSection ? 'text-gray-900' : 'text-white'
+            }`}
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -409,11 +134,10 @@ function Navigation({ mobileMenuOpen, setMobileMenuOpen }: { mobileMenuOpen: boo
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
-          className={`md:hidden border-t transition-colors duration-300 ${
-            isLightSection 
-              ? 'bg-white border-gray-200' 
-              : 'bg-[#0B051A] border-white/10'
-          }`}
+          className={`md:hidden border-t transition-colors duration-300 ${isLightSection
+            ? 'bg-white border-gray-200'
+            : 'bg-[#0B051A] border-white/10'
+            }`}
         >
           <div className="px-6 py-4 space-y-4">
             <a href="#problem" className={`block text-sm font-medium transition-colors ${isLightSection ? 'text-gray-700 hover:text-gray-900' : 'text-gray-300 hover:text-white'}`}>Problem</a>
@@ -431,6 +155,70 @@ function Navigation({ mobileMenuOpen, setMobileMenuOpen }: { mobileMenuOpen: boo
 function HeroSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.3 });
+
+  // HubSpot form state
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    company: "",
+    phone: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    if (id === "phone") {
+      const numericValue = value.replace(/\D/g, "").slice(0, 10);
+      setFormData((prev) => ({ ...prev, [id]: numericValue }));
+      return;
+    }
+    setFormData((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus("idle");
+
+    try {
+      const payload = {
+        fields: [
+          { name: "full_name", value: formData.name },
+          { name: "email", value: formData.email },
+          { name: "company", value: formData.company },
+          { name: "mobilephone", value: formData.phone },
+        ],
+        context: {
+          pageUri: window.location.href,
+          pageName: document.title,
+        },
+      };
+
+      const response = await fetch(
+        "https://api.hsforms.com/submissions/v3/integration/submit/20086546/b2ebc245-2f6a-460a-980d-9be74a111d9a",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (response.ok) {
+        setSubmitStatus("success");
+        setFormData({ name: "", email: "", company: "", phone: "" });
+      } else {
+        const errorData = await response.json().catch(() => null);
+        console.error("HubSpot submission error:", response.status, errorData);
+        setSubmitStatus("error");
+      }
+    } catch (err) {
+      console.error("HubSpot submission network error:", err);
+      setSubmitStatus("error");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -476,7 +264,7 @@ function HeroSection() {
           <motion.p variants={itemVariants} className="text-[#a78bfa] font-bold tracking-[0.1em] text-sm uppercase mb-4">
             Interview Infrastructure & Intelligence Platform (IIIP)
           </motion.p>
-          
+
           <motion.h1
             variants={itemVariants}
             className="font-serif tracking-tight text-white mb-6 leading-[1.1] text-[64px]"
@@ -491,9 +279,9 @@ function HeroSection() {
             {capabilities.map((cap, index) => {
               const Icon = cap.icon;
               return (
-                <motion.div 
+                <motion.div
                   key={index}
-                  variants={itemVariants} 
+                  variants={itemVariants}
                   whileHover={{ scale: 1.05 }}
                   className="bg-[#1e153b]/40 border border-[#4c3b7a]/40 py-2.5 px-5 rounded-full flex flex-row items-center gap-3 backdrop-blur-sm transition-all hover:border-[#7c3aed]/60 hover:bg-[#2a1b54]/40 shadow-sm"
                 >
@@ -520,67 +308,94 @@ function HeroSection() {
         </div>
 
         {/* Right Column - Glass Lead Form */}
-        <motion.div 
+        <motion.div
           variants={itemVariants}
           className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.3)]"
         >
           {/* Gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 rounded-3xl pointer-events-none" />
-          
+
           <div className="relative z-10">
             <h3 className="text-2xl font-serif text-white mb-2">Get Early Access</h3>
             <p className="text-gray-400 mb-6 text-sm">Join the waitlist and transform your hiring process.</p>
-            
-            <form className="space-y-4">
+
+            <form className="space-y-4" onSubmit={handleFormSubmit}>
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
                 <input
                   type="text"
                   id="name"
                   placeholder="John Doe"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
                   className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-transparent backdrop-blur-sm transition-all"
                 />
               </div>
-              
+
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">Work Email</label>
                 <input
                   type="email"
                   id="email"
                   placeholder="john@company.com"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
                   className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-transparent backdrop-blur-sm transition-all"
                 />
               </div>
-              
+
               <div>
                 <label htmlFor="company" className="block text-sm font-medium text-gray-300 mb-2">Company Name</label>
                 <input
                   type="text"
                   id="company"
                   placeholder="Acme Inc."
+                  value={formData.company}
+                  onChange={handleInputChange}
+                  required
                   className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-transparent backdrop-blur-sm transition-all"
                 />
               </div>
-              
+
               <div>
                 <label htmlFor="phone" className="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
                 <input
                   type="tel"
                   id="phone"
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="0000000000"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  maxLength={10}
+                  minLength={10}
+                  pattern="[0-9]{10}"
+                  title="Please enter exactly 10 digits"
                   className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-transparent backdrop-blur-sm transition-all"
                 />
               </div>
-              
+
               <motion.button
                 type="submit"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full px-6 py-4 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl font-medium text-lg transition-colors shadow-[0_0_30px_rgba(124,58,237,0.4)] mt-6"
+                disabled={isSubmitting}
+                className="w-full px-6 py-4 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl font-medium text-lg transition-colors shadow-[0_0_30px_rgba(124,58,237,0.4)] mt-6 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Request Demo
+                {isSubmitting ? "Submitting..." : "Request Demo"}
               </motion.button>
-              
+
+              {submitStatus === "success" && (
+                <p className="text-sm text-green-400 text-center mt-4">
+                  ✓ Thank you! We'll be in touch soon.
+                </p>
+              )}
+              {submitStatus === "error" && (
+                <p className="text-sm text-red-400 text-center mt-4">
+                  Something went wrong. Please try again.
+                </p>
+              )}
+
               <p className="text-xs text-gray-500 text-center mt-4">
                 By submitting, you agree to our Terms of Service and Privacy Policy.
               </p>
@@ -662,7 +477,7 @@ function ProblemSection() {
             <p className="text-sm font-bold tracking-[0.2em] text-gray-500 uppercase">
               Typical Stack
             </p>
-            
+
             <div className="relative min-h-[300px] border-2 border-gray-200 rounded-3xl bg-gray-50 p-8 overflow-hidden flex flex-wrap gap-3 items-center justify-center">
               {stackTools.map((tool, index) => {
                 const Icon = tool.icon;
@@ -692,7 +507,7 @@ function ProblemSection() {
               <p className="text-sm font-bold tracking-[0.2em] text-gray-500 uppercase">
                 This Creates
               </p>
-              
+
               <ul className="space-y-4">
                 {results.map((result, index) => (
                   <motion.li
@@ -786,9 +601,9 @@ function SolutionSection() {
           {capabilities.map((cap, index) => {
             const Icon = cap.icon;
             return (
-              <motion.div 
+              <motion.div
                 key={index}
-                variants={itemVariants} 
+                variants={itemVariants}
                 whileHover={{ scale: 1.05 }}
                 className="bg-[#1e153b]/40 border border-[#4c3b7a]/40 py-2.5 px-5 rounded-full flex flex-row items-center gap-3 backdrop-blur-sm transition-all hover:border-[#7c3aed]/60 hover:bg-[#2a1b54]/40 shadow-sm"
               >
@@ -868,14 +683,14 @@ function VoiceFirstSection() {
           {/* Left: The Command */}
           <motion.div variants={itemVariants} className="bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-[#7c3aed]/30 rounded-3xl relative overflow-hidden shadow-xl mx-[0px] my-[1px] px-[40px] py-[56px]">
             <div className="absolute top-0 right-0 w-40 h-40 bg-[#7c3aed]/10 blur-[50px] rounded-full pointer-events-none" />
-            
+
             <div className="flex items-center gap-4 mb-6">
               <div className="bg-[#7c3aed]/20 p-4 rounded-full">
                 <Mic className="w-8 h-8 text-[#7c3aed]" />
               </div>
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <motion.div 
+                  <motion.div
                     key={i}
                     animate={isInView ? { height: ["12px", "24px", "12px"] } : {}}
                     transition={{ duration: 1, repeat: Infinity, delay: i * 0.1, ease: "easeInOut" }}
@@ -884,11 +699,11 @@ function VoiceFirstSection() {
                 ))}
               </div>
             </div>
-            
+
             <p className="text-2xl md:text-3xl text-gray-900 font-medium leading-relaxed mb-6">
               "Open a Customer Support role in Bengaluru with strong Communications skill"
             </p>
-            
+
             <div className="inline-block bg-[#7c3aed]/10 border border-[#7c3aed]/30 px-6 py-3 rounded-full">
               <p className="text-lg text-gray-900">
                 This significantly <span className="text-[#7c3aed] font-bold">reduces recruiter operational workload.</span>
@@ -901,12 +716,12 @@ function VoiceFirstSection() {
             <p className="text-sm font-bold tracking-[0.2em] text-[#7c3aed] uppercase">
               IIIP Automatically
             </p>
-            
+
             <div className="space-y-4">
               {actions.map((action, index) => {
                 const Icon = action.icon;
                 return (
-                  <motion.div 
+                  <motion.div
                     key={index}
                     variants={itemVariants}
                     className="flex items-center gap-4 bg-gradient-to-r from-gray-50 to-purple-50 p-5 rounded-2xl border-2 border-gray-200 shadow-sm"
@@ -946,10 +761,10 @@ function RubricOperatingSystemSection() {
 
   const uiContainerVariants = {
     hidden: { opacity: 0, scale: 0.95 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       scale: 1,
-      transition: { duration: 0.8, ease: "easeOut" } 
+      transition: { duration: 0.8, ease: "easeOut" }
     }
   };
 
@@ -1150,7 +965,7 @@ function RubricOperatingSystemSection() {
             <button
               key={index}
               onClick={() => setActiveTab(index)}
-              className={`px-6 py-3 font-semibold tracking-wide transition-all relative ${ activeTab === index ? "text-[#6D42D0]" : "text-gray-500 hover:text-gray-700" } text-[16px]`}
+              className={`px-6 py-3 font-semibold tracking-wide transition-all relative ${activeTab === index ? "text-[#6D42D0]" : "text-gray-500 hover:text-gray-700"} text-[16px]`}
             >
               {tab}
               {activeTab === index && (
@@ -1180,198 +995,198 @@ function RubricOperatingSystemSection() {
               animate={isInView ? "visible" : "hidden"}
               className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
             >
-        {/* Left Column: Content */}
-        <div className="space-y-12 pr-4 pl-4 border-l border-purple-100">
-          {/* Main Header */}
-          <motion.div variants={itemVariants} className="space-y-5">
-            <h2 className="text-5xl font-serif font-thin text-[#0B051A] tracking-tight">
-              <span className="font-thin text-[#6D42D0]">Rubric Operating System</span>
-            </h2>
-            <p className="text-2xl text-gray-600 font-light leading-snug max-w-xl">
-              Replacing subjective feedback with <span className="font-medium text-gray-900">structured data</span> to create a self-optimizing hiring funnel.
-            </p>
-          </motion.div>
+              {/* Left Column: Content */}
+              <div className="space-y-12 pr-4 pl-4 border-l border-purple-100">
+                {/* Main Header */}
+                <motion.div variants={itemVariants} className="space-y-5">
+                  <h2 className="text-5xl font-serif font-thin text-[#0B051A] tracking-tight">
+                    <span className="font-thin text-[#6D42D0]">Rubric Operating System</span>
+                  </h2>
+                  <p className="text-2xl text-gray-600 font-light leading-snug max-w-xl">
+                    Replacing subjective feedback with <span className="font-medium text-gray-900">structured data</span> to create a self-optimizing hiring funnel.
+                  </p>
+                </motion.div>
 
-          {/* Dimensions Grid */}
-          <motion.div variants={itemVariants} className="space-y-4">
-            <p className="text-sm font-bold text-gray-400 uppercase tracking-[0.2em]">
-              Structured Dimensions
-            </p>
-            <div className="flex flex-wrap gap-3 max-w-lg">
-              {dimensions.map((dim, i) => (
-                <span key={i} className="px-5 py-2.5 rounded-full text-sm font-semibold bg-[#F5F2FC] text-[#5531A7] border border-[#E9E1F8] capitalize">
-                  {dim}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Adaptations List */}
-          <motion.div variants={itemVariants} className="space-y-5 border-t border-gray-100 pt-8">
-            <p className="text-sm font-bold text-gray-400 uppercase tracking-[0.2em]">
-              System Adaptations
-            </p>
-            <div className="flex flex-col gap-4">
-              {adaptations.map((adapt, i) => (
-                <div key={i} className="flex items-center gap-4 text-gray-800 text-xl font-medium capitalize">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#845EE0] to-[#5531A7] flex items-center justify-center shadow-md">
-                    <Zap className="w-4 h-4 text-white" />
+                {/* Dimensions Grid */}
+                <motion.div variants={itemVariants} className="space-y-4">
+                  <p className="text-sm font-bold text-gray-400 uppercase tracking-[0.2em]">
+                    Structured Dimensions
+                  </p>
+                  <div className="flex flex-wrap gap-3 max-w-lg">
+                    {dimensions.map((dim, i) => (
+                      <span key={i} className="px-5 py-2.5 rounded-full text-sm font-semibold bg-[#F5F2FC] text-[#5531A7] border border-[#E9E1F8] capitalize">
+                        {dim}
+                      </span>
+                    ))}
                   </div>
-                  {adapt}
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
+                </motion.div>
 
-        {/* Right Column: UI Recreation */}
-        <motion.div variants={uiContainerVariants} className="w-full bg-white border border-gray-100 shadow-xl rounded-3xl p-8 relative overflow-hidden">
-          
-          {/* Main Selection */}
-          <motion.div className="inline-flex relative">
-            <motion.div 
-              initial={{ borderColor: "#e5e7eb", scale: 1 }}
-              animate={isInView ? { borderColor: "#a855f7", scale: [1, 0.92, 1] } : {}}
-              transition={{ duration: 0.4, delay: 1.5 }}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full border-2 bg-white shadow-sm z-10"
-            >
-              <Globe className="w-5 h-5 text-blue-400" />
-              <span className="font-bold text-gray-800 text-lg">HTML / CSS</span>
-            </motion.div>
-            <motion.div 
-              initial={{ scale: 0, opacity: 0 }}
-              animate={isInView ? { scale: 1, opacity: 1 } : {}}
-              transition={{ delay: 1.7, type: "spring", stiffness: 300, damping: 20 }}
-              className="absolute -top-2 -right-2 bg-purple-500 rounded-full p-1 border-2 border-white z-20 shadow-sm"
-            >
-              <Check className="w-3 h-3 text-white" strokeWidth={3} />
-            </motion.div>
-          </motion.div>
-
-          {/* Expanded Box */}
-          <motion.div 
-            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-            animate={isInView ? { opacity: 1, height: "auto", marginTop: "1.5rem" } : {}}
-            transition={{ duration: 0.6, ease: "easeInOut", delay: 2.2 }}
-            className="bg-[#f9fafb] border border-gray-200 rounded-2xl relative overflow-hidden"
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.4, delay: 2.7 }}
-              className="p-6"
-            >
-              <p className="text-gray-600 mb-4 font-medium">
-                Since you selected <strong className="text-gray-900">HTML / CSS</strong>, you might also want to evaluate:
-              </p>
-
-              <div className="flex flex-wrap gap-3">
-                {[
-                  { name: "Semantic HTML" },
-                  { name: "CSS Box Model" },
-                  { name: "Flexbox & Grid" },
-                  { name: "Responsive Design" },
-                  { name: "Accessibility" },
-                  { name: "CSS Animations" },
-                  { name: "CSS Variables" },
-                  { name: "Browser Compatibility" },
-                  { name: "Performance" },
-                  { name: "Show less", dashed: true },
-                ].map((pill, i) => {
-                  const selectedPills = ["Semantic HTML", "CSS Box Model", "Flexbox & Grid", "Responsive Design", "Browser Compatibility", "Performance"];
-                  const orderOfSelection = selectedPills.indexOf(pill.name) + 1;
-                  const shouldSelect = orderOfSelection > 0;
-                  
-                  const appearDelay = 2.8 + (i * 0.05);
-                  const selectDelay = shouldSelect ? 3.4 + (orderOfSelection * 0.25) : 0;
-
-                  return (
-                    <motion.div 
-                      key={i} 
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                      transition={{ type: "spring", stiffness: 200, damping: 20, delay: appearDelay }}
-                      className="relative"
-                    >
-                      <motion.div 
-                        initial={{
-                          borderColor: pill.dashed ? "#d1d5db" : "#e5e7eb",
-                          color: pill.dashed ? "#6b7280" : "#4b5563",
-                          scale: 1
-                        }}
-                        animate={shouldSelect && isInView ? {
-                          borderColor: "#a855f7",
-                          color: "#1f2937",
-                          scale: [1, 0.9, 1]
-                        } : {}}
-                        transition={shouldSelect ? { 
-                          duration: 0.3, 
-                          delay: selectDelay,
-                        } : {}}
-                        style={{
-                          borderStyle: pill.dashed ? 'dashed' : 'solid',
-                          borderWidth: '1px',
-                          backgroundColor: pill.dashed ? 'transparent' : '#ffffff'
-                        }}
-                        className={`px-4 py-2 rounded-full text-sm font-medium ${pill.dashed ? 'shadow-none' : 'shadow-sm'}`}
-                      >
-                        {pill.name}
-                      </motion.div>
-                      {shouldSelect && (
-                        <motion.div 
-                          initial={{ scale: 0, opacity: 0 }}
-                          animate={isInView ? { scale: 1, opacity: 1 } : {}}
-                          transition={{ type: "spring", delay: selectDelay + 0.15 }}
-                          className="absolute -top-1.5 -right-1.5 bg-purple-500 rounded-full p-0.5 border-2 border-white shadow-sm z-10"
-                        >
-                          <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
-                        </motion.div>
-                      )}
-                    </motion.div>
-                  )
-                })}
+                {/* Adaptations List */}
+                <motion.div variants={itemVariants} className="space-y-5 border-t border-gray-100 pt-8">
+                  <p className="text-sm font-bold text-gray-400 uppercase tracking-[0.2em]">
+                    System Adaptations
+                  </p>
+                  <div className="flex flex-col gap-4">
+                    {adaptations.map((adapt, i) => (
+                      <div key={i} className="flex items-center gap-4 text-gray-800 text-xl font-medium capitalize">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#845EE0] to-[#5531A7] flex items-center justify-center shadow-md">
+                          <Zap className="w-4 h-4 text-white" />
+                        </div>
+                        {adapt}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
               </div>
-            </motion.div>
-          </motion.div>
 
-          {/* Other Options */}
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            transition={{ delay: 1.0 }}
-            className="mt-6 flex flex-wrap gap-3"
-          >
-            {[
-              { name: "Javascript", icon: <div className="bg-yellow-400 text-white text-[10px] font-black px-1 rounded-sm">JS</div> },
-              { name: "WebAssembly", icon: <Globe className="w-4 h-4 text-blue-400" /> },
-              { name: "TypeScript", icon: <div className="bg-blue-600 text-white text-[10px] font-black px-1 rounded-sm">TS</div> },
-              { name: "Web Performance", icon: <Zap className="w-4 h-4 text-amber-400" /> },
-              { name: "Browser APIs", icon: <Link className="w-4 h-4 text-gray-400" /> },
-              { name: "Web Security", icon: <Lock className="w-4 h-4 text-emerald-500" /> },
-              { name: "Progressive Web Apps", icon: <Smartphone className="w-4 h-4 text-gray-700" /> },
-              { name: "+4 more", dashed: true },
-            ].map((pill, i) => (
-              <motion.div 
-                key={i} 
-                initial={{ opacity: 0, y: 10 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 1.0 + (i * 0.05) }}
-                className={`
+              {/* Right Column: UI Recreation */}
+              <motion.div variants={uiContainerVariants} className="w-full bg-white border border-gray-100 shadow-xl rounded-3xl p-8 relative overflow-hidden">
+
+                {/* Main Selection */}
+                <motion.div className="inline-flex relative">
+                  <motion.div
+                    initial={{ borderColor: "#e5e7eb", scale: 1 }}
+                    animate={isInView ? { borderColor: "#a855f7", scale: [1, 0.92, 1] } : {}}
+                    transition={{ duration: 0.4, delay: 1.5 }}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-full border-2 bg-white shadow-sm z-10"
+                  >
+                    <Globe className="w-5 h-5 text-blue-400" />
+                    <span className="font-bold text-gray-800 text-lg">HTML / CSS</span>
+                  </motion.div>
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={isInView ? { scale: 1, opacity: 1 } : {}}
+                    transition={{ delay: 1.7, type: "spring", stiffness: 300, damping: 20 }}
+                    className="absolute -top-2 -right-2 bg-purple-500 rounded-full p-1 border-2 border-white z-20 shadow-sm"
+                  >
+                    <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                  </motion.div>
+                </motion.div>
+
+                {/* Expanded Box */}
+                <motion.div
+                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                  animate={isInView ? { opacity: 1, height: "auto", marginTop: "1.5rem" } : {}}
+                  transition={{ duration: 0.6, ease: "easeInOut", delay: 2.2 }}
+                  className="bg-[#f9fafb] border border-gray-200 rounded-2xl relative overflow-hidden"
+                >
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={isInView ? { opacity: 1 } : {}}
+                    transition={{ duration: 0.4, delay: 2.7 }}
+                    className="p-6"
+                  >
+                    <p className="text-gray-600 mb-4 font-medium">
+                      Since you selected <strong className="text-gray-900">HTML / CSS</strong>, you might also want to evaluate:
+                    </p>
+
+                    <div className="flex flex-wrap gap-3">
+                      {[
+                        { name: "Semantic HTML" },
+                        { name: "CSS Box Model" },
+                        { name: "Flexbox & Grid" },
+                        { name: "Responsive Design" },
+                        { name: "Accessibility" },
+                        { name: "CSS Animations" },
+                        { name: "CSS Variables" },
+                        { name: "Browser Compatibility" },
+                        { name: "Performance" },
+                        { name: "Show less", dashed: true },
+                      ].map((pill, i) => {
+                        const selectedPills = ["Semantic HTML", "CSS Box Model", "Flexbox & Grid", "Responsive Design", "Browser Compatibility", "Performance"];
+                        const orderOfSelection = selectedPills.indexOf(pill.name) + 1;
+                        const shouldSelect = orderOfSelection > 0;
+
+                        const appearDelay = 2.8 + (i * 0.05);
+                        const selectDelay = shouldSelect ? 3.4 + (orderOfSelection * 0.25) : 0;
+
+                        return (
+                          <motion.div
+                            key={i}
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={isInView ? { opacity: 1, scale: 1 } : {}}
+                            transition={{ type: "spring", stiffness: 200, damping: 20, delay: appearDelay }}
+                            className="relative"
+                          >
+                            <motion.div
+                              initial={{
+                                borderColor: pill.dashed ? "#d1d5db" : "#e5e7eb",
+                                color: pill.dashed ? "#6b7280" : "#4b5563",
+                                scale: 1
+                              }}
+                              animate={shouldSelect && isInView ? {
+                                borderColor: "#a855f7",
+                                color: "#1f2937",
+                                scale: [1, 0.9, 1]
+                              } : {}}
+                              transition={shouldSelect ? {
+                                duration: 0.3,
+                                delay: selectDelay,
+                              } : {}}
+                              style={{
+                                borderStyle: pill.dashed ? 'dashed' : 'solid',
+                                borderWidth: '1px',
+                                backgroundColor: pill.dashed ? 'transparent' : '#ffffff'
+                              }}
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${pill.dashed ? 'shadow-none' : 'shadow-sm'}`}
+                            >
+                              {pill.name}
+                            </motion.div>
+                            {shouldSelect && (
+                              <motion.div
+                                initial={{ scale: 0, opacity: 0 }}
+                                animate={isInView ? { scale: 1, opacity: 1 } : {}}
+                                transition={{ type: "spring", delay: selectDelay + 0.15 }}
+                                className="absolute -top-1.5 -right-1.5 bg-purple-500 rounded-full p-0.5 border-2 border-white shadow-sm z-10"
+                              >
+                                <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
+                              </motion.div>
+                            )}
+                          </motion.div>
+                        )
+                      })}
+                    </div>
+                  </motion.div>
+                </motion.div>
+
+                {/* Other Options */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={isInView ? { opacity: 1 } : {}}
+                  transition={{ delay: 1.0 }}
+                  className="mt-6 flex flex-wrap gap-3"
+                >
+                  {[
+                    { name: "Javascript", icon: <div className="bg-yellow-400 text-white text-[10px] font-black px-1 rounded-sm">JS</div> },
+                    { name: "WebAssembly", icon: <Globe className="w-4 h-4 text-blue-400" /> },
+                    { name: "TypeScript", icon: <div className="bg-blue-600 text-white text-[10px] font-black px-1 rounded-sm">TS</div> },
+                    { name: "Web Performance", icon: <Zap className="w-4 h-4 text-amber-400" /> },
+                    { name: "Browser APIs", icon: <Link className="w-4 h-4 text-gray-400" /> },
+                    { name: "Web Security", icon: <Lock className="w-4 h-4 text-emerald-500" /> },
+                    { name: "Progressive Web Apps", icon: <Smartphone className="w-4 h-4 text-gray-700" /> },
+                    { name: "+4 more", dashed: true },
+                  ].map((pill, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={isInView ? { opacity: 1, y: 0 } : {}}
+                      transition={{ delay: 1.0 + (i * 0.05) }}
+                      className={`
                   flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium
-                  ${pill.dashed 
-                    ? 'border border-dashed border-gray-300 text-gray-500 bg-transparent' 
-                    : 'border border-gray-200 text-gray-700 bg-white shadow-sm hover:border-gray-300 transition-colors cursor-pointer'
-                  }
+                  ${pill.dashed
+                          ? 'border border-dashed border-gray-300 text-gray-500 bg-transparent'
+                          : 'border border-gray-200 text-gray-700 bg-white shadow-sm hover:border-gray-300 transition-colors cursor-pointer'
+                        }
                 `}
-              >
-                {pill.icon}
-                {pill.name}
-              </motion.div>
-            ))}
-          </motion.div>
+                    >
+                      {pill.icon}
+                      {pill.name}
+                    </motion.div>
+                  ))}
+                </motion.div>
 
-        </motion.div>
-      </motion.div>
+              </motion.div>
+            </motion.div>
           </motion.div>
         ) : activeTab === 1 ? (
           <motion.div
@@ -1759,7 +1574,7 @@ function RubricOperatingSystemSection() {
               {/* Right Column: Visualization */}
               <motion.div variants={itemVariants} className="w-full h-full relative flex flex-col items-center justify-center p-8">
                 <div className="w-full bg-white border border-gray-200 rounded-3xl shadow-xl overflow-hidden p-8">
-                  
+
                   <div className="flex items-center justify-between mb-8 pb-6 border-b border-gray-100">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6D42D0] to-[#5531A7] flex items-center justify-center shadow-md">
@@ -1800,18 +1615,17 @@ function RubricOperatingSystemSection() {
                   <div className="mt-8 pt-6 border-t border-gray-100">
                     <div className="flex items-start justify-between relative pt-2">
                       <div className="absolute top-6 left-[16.66%] right-[16.66%] h-[2px] bg-gray-200 z-0" />
-                      
+
                       {[1, 2, 3].map((step, idx) => (
                         <div key={idx} className="flex-1 relative z-10 flex flex-col items-center gap-3">
-                          <motion.div 
+                          <motion.div
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             transition={{ delay: 1.2 + (idx * 0.2), type: "spring" }}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ring-4 ring-white ${
-                              idx === 0 ? "bg-emerald-500 text-white" : 
-                              idx === 1 ? "bg-[#6D42D0] text-white" : 
-                              "bg-gray-100 text-gray-400 border border-gray-200"
-                            }`}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ring-4 ring-white ${idx === 0 ? "bg-emerald-500 text-white" :
+                              idx === 1 ? "bg-[#6D42D0] text-white" :
+                                "bg-gray-100 text-gray-400 border border-gray-200"
+                              }`}
                           >
                             {idx === 0 ? (
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-3 h-3">
@@ -1819,9 +1633,8 @@ function RubricOperatingSystemSection() {
                               </svg>
                             ) : idx === 1 ? "2" : "3"}
                           </motion.div>
-                          <span className={`text-xs font-semibold whitespace-nowrap tracking-wide ${
-                            idx === 2 ? "text-gray-400" : "text-gray-700"
-                          }`}>
+                          <span className={`text-xs font-semibold whitespace-nowrap tracking-wide ${idx === 2 ? "text-gray-400" : "text-gray-700"
+                            }`}>
                             {idx === 0 ? "Analyzed" : idx === 1 ? "Sent Slots" : "Confirmed"}
                           </span>
                         </div>
@@ -1959,8 +1772,8 @@ function RubricOperatingSystemSection() {
                         <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3 border border-[#e5e7eb]">
                           <div className="shrink-0">
                             <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                              <rect width="32" height="32" rx="6" fill="#FEE4E2"/>
-                              <path d="M16 10V22M16 10L12 14M16 10L20 14" stroke="#B42318" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                              <rect width="32" height="32" rx="6" fill="#FEE4E2" />
+                              <path d="M16 10V22M16 10L12 14M16 10L20 14" stroke="#B42318" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
                           </div>
                           <div className="flex-1 min-w-0">
@@ -1969,7 +1782,7 @@ function RubricOperatingSystemSection() {
                           </div>
                           <button className="shrink-0 text-[#6B7280] hover:text-[#181d27] transition-colors">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                              <path d="M10 3V17M3 10H17" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                              <path d="M10 3V17M3 10H17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                             </svg>
                           </button>
                         </div>
@@ -2070,7 +1883,7 @@ function RubricOperatingSystemSection() {
               <motion.div variants={itemVariants} className="h-[500px] border border-gray-200 rounded-3xl p-8 relative overflow-hidden flex items-center justify-center">
                 {/* Background Grid Pattern */}
                 <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(#a855f7 1px, transparent 1px)", backgroundSize: "30px 30px" }}></div>
-                
+
                 {/* Connecting Lines (Simulated SVG) */}
                 <svg className="absolute inset-0 w-full h-full z-0" preserveAspectRatio="none">
                   <defs>
@@ -2093,7 +1906,7 @@ function RubricOperatingSystemSection() {
                       animation: dataFlow 1.5s linear infinite reverse;
                     }
                   `}</style>
-                  
+
                   {/* Smooth glowing background connections matching node coordinates exactly */}
                   <g stroke="url(#gridGlow)" strokeWidth="3" opacity="0.6">
                     <line x1="10%" y1="20%" x2="50%" y2="50%" />
@@ -2116,7 +1929,7 @@ function RubricOperatingSystemSection() {
                 </svg>
 
                 {/* Central Node */}
-                <motion.div 
+                <motion.div
                   animate={{ boxShadow: ["0 0 0 0 rgba(168,85,247,0.4)", "0 0 0 20px rgba(168,85,247,0)", "0 0 0 0 rgba(168,85,247,0)"] }}
                   transition={{ duration: 2, repeat: Infinity }}
                   className="absolute z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-full border-2 border-purple-500"
@@ -2127,7 +1940,7 @@ function RubricOperatingSystemSection() {
 
                 {/* Surrounding Nodes */}
                 {nodes.map((node, i) => (
-                  <motion.div 
+                  <motion.div
                     key={i}
                     initial={{ opacity: 0, scale: 0 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -2303,7 +2116,7 @@ function BenefitsSection() {
         </motion.div>
 
         <motion.div variants={itemVariants} className="text-center relative max-w-5xl mx-auto">
-          
+
         </motion.div>
       </motion.div>
     </section>
